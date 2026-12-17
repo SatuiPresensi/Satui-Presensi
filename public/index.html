@@ -61,6 +61,371 @@
             background-color: inherit;
         }
 
+        :root {
+            color-scheme: light;
+            --app-canvas: #f4f7fc;
+            --app-border: #e5eaf2;
+            --app-ink: #172033;
+            --app-muted: #64748b;
+            --app-accent: #4f46e5;
+        }
+
+        body[class~="bg-slate-50/80"] {
+            background: var(--app-canvas);
+            color: var(--app-ink);
+            letter-spacing: -0.01em;
+        }
+
+        #sidebar {
+            background: linear-gradient(180deg, #111b31 0%, #101827 100%);
+            border-color: #263248;
+        }
+
+        #sidebar nav > button {
+            min-height: 46px;
+        }
+
+        #sidebar nav > button:not([class*="from-indigo-600"]) {
+            color: #aab6ca;
+        }
+
+        #sidebar nav > button:not([class*="from-indigo-600"]):hover {
+            background: rgba(148, 163, 184, 0.12);
+            color: #fff;
+        }
+
+        #sidebar nav > button[class*="from-indigo-600"] {
+            background: linear-gradient(115deg, #4f46e5, #6366f1);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+        }
+
+        #sidebar > div:first-child {
+            border-color: rgba(148, 163, 184, 0.16);
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.92);
+            border-color: var(--app-border);
+            box-shadow: 0 4px 18px rgba(30, 41, 59, 0.035);
+        }
+
+        main {
+            background:
+                radial-gradient(ellipse at 92% 0%, rgba(99, 102, 241, 0.055), transparent 34rem),
+                linear-gradient(145deg, #f8faff 0%, #f3f6fb 58%, #f8f8ff 100%);
+        }
+
+        .tab-animate > div[class*="bg-white"][class*="rounded"] {
+            border-color: var(--app-border);
+            box-shadow: 0 8px 28px rgba(30, 41, 59, 0.045);
+        }
+
+        #tab-dashboard [class*="bg-white"][class*="rounded-2xl"] {
+            border-color: var(--app-border);
+            box-shadow: 0 8px 24px rgba(30, 41, 59, 0.045);
+        }
+
+        #tab-dashboard > div:first-child {
+            background: linear-gradient(115deg, #172554 0%, #3730a3 58%, #4338ca 100%);
+            border-color: rgba(165, 180, 252, 0.24);
+            box-shadow: 0 16px 36px rgba(49, 46, 129, 0.18);
+        }
+
+        #tab-backup > div:first-child,
+        #tab-apkupdate > div:first-child {
+            border-color: rgba(165, 180, 252, 0.22);
+            box-shadow: 0 14px 32px rgba(30, 41, 59, 0.12);
+        }
+
+        .tab-animate table thead tr {
+            background: #f7f9fc;
+        }
+
+        .tab-animate table th {
+            color: #64748b;
+            letter-spacing: 0.075em;
+            white-space: nowrap;
+        }
+
+        .tab-animate table tbody tr {
+            transition: background-color 150ms ease;
+        }
+
+        .tab-animate table tbody tr:hover {
+            background-color: #f8faff;
+        }
+
+        .tab-animate input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+        .tab-animate select,
+        .tab-animate textarea {
+            border-color: #dce3ed;
+            border-radius: 0.75rem;
+            transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+        }
+
+        .tab-animate input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):focus,
+        .tab-animate select:focus,
+        .tab-animate textarea:focus {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
+            outline: none;
+        }
+
+        .tab-animate button {
+            transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+        }
+
+        .tab-animate button:not(:disabled):hover {
+            transform: translateY(-1px);
+        }
+
+        .tab-animate button:focus-visible,
+        #sidebar button:focus-visible,
+        header button:focus-visible {
+            outline: 3px solid rgba(99, 102, 241, 0.35);
+            outline-offset: 2px;
+        }
+
+        .tab-animate {
+            width: 100%;
+            max-width: 1680px;
+            margin-inline: auto;
+            gap: 1.25rem;
+        }
+
+        .tab-animate h3,
+        .tab-animate h4 {
+            letter-spacing: -0.025em;
+        }
+
+        .tab-animate > div[class*="bg-white"][class*="rounded"] {
+            border-radius: 1.25rem;
+        }
+
+        .tab-animate > div[class*="bg-white"] > div[class*="border-b"] {
+            background: linear-gradient(180deg, #fff 0%, #fbfcff 100%);
+        }
+
+        .tab-animate table thead {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        #tab-logabsen > div:first-child,
+        #tab-siswa > div:first-child,
+        #tab-guru > div:first-child {
+            display: flex;
+            flex-direction: column;
+            min-height: max(540px, calc(100vh - 150px));
+        }
+
+        #tab-logabsen > div:first-child > div:first-child,
+        #tab-siswa > div:first-child > div:first-child,
+        #tab-guru > div:first-child > div:first-child {
+            padding: 1.5rem;
+        }
+
+        #tab-logabsen > div:first-child > .overflow-x-auto,
+        #tab-siswa > div:first-child > .overflow-x-auto,
+        #tab-guru > div:first-child > .overflow-x-auto {
+            flex: 1;
+            min-height: 340px;
+        }
+
+        #tab-logabsen .action-tools {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            align-items: center;
+            gap: 0.65rem;
+            width: 100%;
+        }
+
+        #tab-logabsen > div:first-child > div:first-child {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        #tab-logabsen .action-tools > :nth-child(1),
+        #tab-logabsen .action-tools > :nth-child(2),
+        #tab-logabsen .action-tools > :nth-child(4),
+        #tab-logabsen .action-tools > :nth-child(5) {
+            grid-column: span 2;
+        }
+
+        #tab-logabsen .action-tools > :nth-child(3),
+        #tab-logabsen .action-tools > :nth-child(6) {
+            grid-column: span 1;
+        }
+
+        #tab-logabsen .action-tools > :nth-child(7) {
+            grid-column: span 2;
+        }
+
+        #tab-logabsen .action-tools > * {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #tab-logabsen .action-tools input,
+        #tab-logabsen .action-tools select {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #tab-siswa .action-tools,
+        #tab-guru .action-tools {
+            gap: 1.1rem;
+        }
+
+        #tab-siswa .action-tools > div:first-child,
+        #tab-guru .action-tools > div:first-child {
+            align-items: center;
+        }
+
+        #tab-siswa .action-tools > div:nth-child(2),
+        #tab-guru .action-tools > div:nth-child(2) {
+            padding-top: 1rem;
+            border-top: 1px solid #e8edf5;
+        }
+
+        #tab-rekap > div:first-child {
+            padding: 1.5rem;
+        }
+
+        #tab-rekap > div:first-child > div:first-child {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 1.25rem;
+            padding-bottom: 1.25rem;
+        }
+
+        #tab-rekap > div:first-child > div:first-child > div:last-child {
+            display: grid;
+            grid-template-columns: repeat(3, max-content);
+            justify-content: end;
+            gap: 0.6rem;
+            width: auto;
+        }
+
+        #tab-rekap > div:nth-child(2) > div {
+            min-height: 100px;
+            border: 1px solid var(--app-border);
+            border-radius: 1rem;
+            background: linear-gradient(145deg, #fff, #f8faff);
+            box-shadow: 0 6px 18px rgba(30, 41, 59, 0.04);
+        }
+
+        #tab-backup > div:nth-child(2) > div,
+        #tab-apkupdate > div:nth-child(2) > div {
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 28px rgba(30, 41, 59, 0.06);
+        }
+
+        #tab-backup > div:nth-child(3) {
+            border-radius: 1.25rem;
+        }
+
+        #tab-apkupdate > div:nth-child(2) > div {
+            align-self: stretch;
+        }
+
+        #tab-apkupdate code,
+        #tab-backup code {
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 1100px) {
+            #tab-logabsen .action-tools {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+
+            #tab-logabsen .action-tools > :nth-child(1),
+            #tab-logabsen .action-tools > :nth-child(2),
+            #tab-logabsen .action-tools > :nth-child(7) {
+                grid-column: span 3;
+            }
+
+            #tab-logabsen .action-tools > :nth-child(3),
+            #tab-logabsen .action-tools > :nth-child(4),
+            #tab-logabsen .action-tools > :nth-child(5) {
+                grid-column: span 2;
+            }
+
+            #tab-logabsen .action-tools > :nth-child(6) {
+                grid-column: span 1;
+            }
+
+            #tab-rekap > div:first-child > div:first-child {
+                grid-template-columns: minmax(0, 1fr);
+                align-items: stretch;
+            }
+
+            #tab-rekap > div:first-child > div:first-child > div:last-child {
+                justify-content: start;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 767px) {
+            main {
+                padding: 1rem;
+            }
+
+            .tab-animate > div[class*="bg-white"][class*="rounded"] {
+                border-radius: 1rem;
+            }
+
+            #tab-logabsen > div:first-child,
+            #tab-siswa > div:first-child,
+            #tab-guru > div:first-child {
+                min-height: calc(100vh - 120px);
+            }
+
+            #tab-logabsen > div:first-child > div:first-child,
+            #tab-siswa > div:first-child > div:first-child,
+            #tab-guru > div:first-child > div:first-child,
+            #tab-rekap > div:first-child {
+                padding: 1rem;
+            }
+
+            #tab-rekap > div:first-child > div:first-child > div:last-child {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #tab-logabsen .action-tools {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #tab-logabsen .action-tools > * {
+                grid-column: 1 / -1 !important;
+            }
+
+            #tab-logabsen .action-tools > :nth-child(6) {
+                min-height: 40px;
+            }
+
+            #tab-siswa .action-tools > div:first-child,
+            #tab-guru .action-tools > div:first-child {
+                align-items: stretch;
+            }
+
+            #tab-rekap > div:nth-child(2) > div {
+                min-height: 84px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
         @media print {
             aside, header, #loginScreen, #sidebarOverlay, #actionButtonsWrapper, #manualAddModal, #manualAddGuruModal, #modalInputManual, #qrPreviewModal, #confirmModal, #toastContainer, .no-print, .action-tools { display: none !important; }
             main { padding: 0 !important; margin: 0 !important; background: white !important; }
@@ -130,17 +495,17 @@
 
                 <div id="loginErrorAlert" class="hidden mb-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-3">
                     <i class="fa-solid fa-circle-exclamation text-rose-400 text-base"></i>
-                    <span id="loginErrorText">Username atau Password yang Anda masukkan salah!</span>
+                    <span id="loginErrorText">Tidak dapat masuk. Periksa akun Supabase Auth Anda.</span>
                 </div>
 
                 <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Username</label>
+                        <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">Email Administrator</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-500">
-                                <i class="fa-solid fa-user-shield text-sm"></i>
+                                <i class="fa-solid fa-envelope text-sm"></i>
                             </span>
-                            <input type="text" id="loginUsername" required autocomplete="username" placeholder="Masukkan username admin" 
+                            <input type="email" id="loginEmail" required autocomplete="username" placeholder="nama@sekolah.sch.id" 
                                 class="w-full bg-slate-950/90 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none transition-all">
                         </div>
                     </div>
@@ -176,7 +541,7 @@
                 <div class="mt-8 pt-5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
                     <span class="flex items-center gap-2">
                         <span id="loginPreloadDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="loginPreloadStatus">Menyiapkan data di latar belakang...</span>
+                        <span id="loginPreloadStatus">Masuk dengan akun administrator Supabase.</span>
                     </span>
                     <span>v3.2 Enterprise</span>
                 </div>
@@ -292,7 +657,7 @@
                     </div>
                     <div>
                         <p class="text-xs font-bold text-white leading-tight">Administrator</p>
-                        <p id="syncStatusText" class="text-[11px] text-emerald-400 font-medium mt-0.5">Terhubung ke Cloud</p>
+                        <p id="syncStatusText" class="text-[11px] text-slate-400 font-medium mt-0.5">Menunggu koneksi Supabase</p>
                     </div>
                 </div>
                 <button onclick="handleLogout()" title="Keluar / Kunci Sesi Admin" class="w-8 h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 hover:text-rose-300 flex items-center justify-center transition-colors">
@@ -1280,10 +1645,6 @@
         const CACHE_KEY = 'eduabsen_admin_cache_v1';
         const AUTH_SESSION_KEY = 'eduabsen_auth_session_v1';
 
-        // Kredensial Resmi Administrator
-        const ADMIN_USER = 'admin';
-        const ADMIN_PASS = '30303610';
-
         let globalSiswaList = []; 
         let globalGuruList = [];
         let totalSiswaDatabase = 0;
@@ -1298,6 +1659,8 @@
         let qrGuruRendered = false;
         let activeTabId = 'dashboard';
         let parsedRestorePayload = null;
+        let currentAuthSession = null;
+        let authRefreshPromise = null;
 
         let currentRekapResult = {
             judul: '',
@@ -1316,53 +1679,233 @@
         // =========================================================================
         // SISTEM AUTENTIKASI LOGIN & SESSION
         // =========================================================================
-        function cekSesiLogin() {
-            const isLogged = localStorage.getItem(AUTH_SESSION_KEY) === 'authenticated' || sessionStorage.getItem(AUTH_SESSION_KEY) === 'authenticated';
+        function readStoredAuthSession() {
+            for (const storage of [localStorage, sessionStorage]) {
+                const rawSession = storage.getItem(AUTH_SESSION_KEY);
+                if (!rawSession) continue;
+                try {
+                    const session = JSON.parse(rawSession);
+                    if (session.access_token && session.refresh_token) return { session, storage };
+                } catch (error) {
+                    console.warn('Sesi login lokal tidak dapat dibaca:', error);
+                }
+            }
+            return null;
+        }
+
+        function saveAuthSession(session, remember) {
+            const expiresAt = Number(session.expires_at) > 0
+                ? (Number(session.expires_at) < 1e12 ? Number(session.expires_at) * 1000 : Number(session.expires_at))
+                : Date.now() + (Number(session.expires_in) || 3600) * 1000;
+            currentAuthSession = {
+                access_token: session.access_token,
+                refresh_token: session.refresh_token,
+                expires_at: expiresAt,
+                remember: Boolean(remember)
+            };
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            (remember ? localStorage : sessionStorage).setItem(AUTH_SESSION_KEY, JSON.stringify(currentAuthSession));
+        }
+
+        function clearAuthSession() {
+            currentAuthSession = null;
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+            localStorage.removeItem(CACHE_KEY);
+        }
+
+        function showExpiredAuthSession(error) {
+            clearAuthSession();
             const loginScreen = document.getElementById('loginScreen');
-            if (isLogged && loginScreen) {
-                loginScreen.classList.add('hidden');
+            const loginAlert = document.getElementById('loginErrorAlert');
+            const loginError = document.getElementById('loginErrorText');
+            if (loginScreen) loginScreen.classList.remove('hidden');
+            if (loginAlert && loginError) {
+                loginError.innerText = error.message || 'Sesi login telah berakhir. Silakan masuk kembali.';
+                loginAlert.classList.remove('hidden');
             }
         }
 
-        function handleLogin(e) {
+        async function parseApiResponse(response) {
+            const responseText = await response.text();
+            let data;
+            try {
+                data = JSON.parse(responseText);
+            } catch {
+                throw new Error(response.ok ? 'API mengirim respons yang bukan JSON.' : `Permintaan API gagal (${response.status}).`);
+            }
+            if (!response.ok || data.status === 'error') {
+                throw new Error(data.message || `Permintaan API gagal (${response.status}).`);
+            }
+            return data;
+        }
+
+        async function refreshAuthSession() {
+            if (authRefreshPromise) return authRefreshPromise;
+            if (!currentAuthSession || !currentAuthSession.refresh_token) {
+                throw new Error('Sesi login telah berakhir. Silakan masuk kembali.');
+            }
+
+            const remember = currentAuthSession.remember;
+            authRefreshPromise = (async () => {
+                const response = await fetch(URL_WEB_APP, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ aksi: 'auth_refresh', refresh_token: currentAuthSession.refresh_token })
+                });
+                const data = await parseApiResponse(response);
+                if (!data.session || !data.session.access_token || !data.session.refresh_token) {
+                    throw new Error('Respons refresh Supabase tidak valid.');
+                }
+                saveAuthSession(data.session, remember);
+                return currentAuthSession;
+            })();
+
+            try {
+                return await authRefreshPromise;
+            } finally {
+                authRefreshPromise = null;
+            }
+        }
+
+        async function apiFetch(url, options = {}) {
+            const saved = readStoredAuthSession();
+            if (!currentAuthSession && saved) currentAuthSession = { ...saved.session, remember: saved.storage === localStorage };
+
+            let session = currentAuthSession;
+            if (session && session.expires_at <= Date.now() + 30000) {
+                try {
+                    session = await refreshAuthSession();
+                } catch (error) {
+                    showExpiredAuthSession(error);
+                    throw error;
+                }
+            }
+
+            const send = () => {
+                const headers = new Headers(options.headers || {});
+                if (session && session.access_token) headers.set('Authorization', `Bearer ${session.access_token}`);
+                return fetch(url, { ...options, headers });
+            };
+
+            let response = await send();
+            if (response.status === 401 && session && session.refresh_token) {
+                try {
+                    session = await refreshAuthSession();
+                    response = await send();
+                } catch (error) {
+                    showExpiredAuthSession(error);
+                    throw error;
+                }
+            }
+            if (response.status === 401 && session) {
+                showExpiredAuthSession(new Error('Sesi login telah berakhir. Silakan masuk kembali.'));
+            }
+            if (!response.ok) {
+                let message = '';
+                try {
+                    const errorBody = await response.clone().json();
+                    message = errorBody.message || '';
+                } catch {
+                    message = '';
+                }
+                throw new Error(message || `Permintaan API gagal (${response.status}).`);
+            }
+            return response;
+        }
+
+        async function cekSesiLogin() {
+            const saved = readStoredAuthSession();
+            if (!saved) return false;
+            currentAuthSession = { ...saved.session, remember: saved.storage === localStorage };
+            if (currentAuthSession.expires_at <= Date.now() + 30000) {
+                try {
+                    await refreshAuthSession();
+                } catch (error) {
+                    clearAuthSession();
+                    console.warn('Sesi Supabase tidak dapat dipulihkan:', error);
+                    return false;
+                }
+            }
+            const loginScreen = document.getElementById('loginScreen');
+            if (loginScreen) loginScreen.classList.add('hidden');
+            return true;
+        }
+
+        async function handleLogin(e) {
             e.preventDefault();
-            const userInp = document.getElementById('loginUsername').value.trim();
-            const passInp = document.getElementById('loginPassword').value.trim();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
             const remember = document.getElementById('rememberSession').checked;
             const errorAlert = document.getElementById('loginErrorAlert');
+            const errorText = document.getElementById('loginErrorText');
             const loginCard = document.getElementById('loginCard');
+            const submitButton = document.getElementById('btnSubmitLogin');
+            const originalButtonHTML = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memverifikasi akun...</span>';
+            errorAlert.classList.add('hidden');
 
-            if (userInp.toLowerCase() === ADMIN_USER && passInp === ADMIN_PASS) {
-                errorAlert.classList.add('hidden');
-                if (remember) {
-                    localStorage.setItem(AUTH_SESSION_KEY, 'authenticated');
-                } else {
-                    sessionStorage.setItem(AUTH_SESSION_KEY, 'authenticated');
+            try {
+                const response = await fetch(URL_WEB_APP, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ aksi: 'auth_login', email, password })
+                });
+                const data = await parseApiResponse(response);
+                if (!data.session || !data.session.access_token || !data.session.refresh_token) {
+                    throw new Error('Supabase tidak mengembalikan sesi login yang valid.');
                 }
-
+                saveAuthSession(data.session, remember);
+                errorAlert.classList.add('hidden');
                 const loginScreen = document.getElementById('loginScreen');
                 loginScreen.classList.add('opacity-0', 'pointer-events-none');
                 setTimeout(() => {
                     loginScreen.classList.add('hidden');
                     loginScreen.classList.remove('opacity-0', 'pointer-events-none');
                 }, 400);
-
                 showToast('Selamat datang kembali, Administrator!', 'success');
-            } else {
+                muatDariCacheLokal();
+                loadDataFromDatabase(true);
+            } catch (error) {
+                errorText.innerText = error.message;
                 errorAlert.classList.remove('hidden');
                 loginCard.classList.remove('animate-shake');
                 void loginCard.offsetWidth;
                 loginCard.classList.add('animate-shake');
                 document.getElementById('loginPassword').select();
+            } finally {
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonHTML;
             }
         }
 
-        function handleLogout() {
-            localStorage.removeItem(AUTH_SESSION_KEY);
-            sessionStorage.removeItem(AUTH_SESSION_KEY);
+        async function handleLogout() {
+            if (currentAuthSession && currentAuthSession.access_token) {
+                try {
+                    await fetch(URL_WEB_APP, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${currentAuthSession.access_token}`
+                        },
+                        body: JSON.stringify({ aksi: 'auth_logout' })
+                    });
+                } catch (error) {
+                    console.warn('Sesi Supabase tidak dapat ditutup di server:', error);
+                }
+            }
+            clearAuthSession();
             document.getElementById('loginPassword').value = '';
+            document.getElementById('loginEmail').value = '';
             document.getElementById('loginErrorAlert').classList.add('hidden');
             document.getElementById('loginScreen').classList.remove('hidden');
+            const syncText = document.getElementById('syncStatusText');
+            if (syncText) {
+                syncText.innerText = 'Menunggu koneksi Supabase';
+                syncText.className = 'text-[11px] text-slate-400 font-medium mt-0.5';
+            }
             showToast('Anda telah keluar dari sesi Administrator.', 'info');
         }
 
@@ -1390,17 +1933,19 @@
         }
         setInterval(updateClockAndDate, 1000);
 
-        document.addEventListener("DOMContentLoaded", () => {
-            cekSesiLogin();
+        document.addEventListener("DOMContentLoaded", async () => {
+            const hasSession = await cekSesiLogin();
             updateClockAndDate();
             inisialisasiFilterDefaultRekap();
             initChart();
             
-            // 1. MUAT INSTAN DARI CACHE LOKAL
-            muatDariCacheLokal();
-            
-            // 2. SINKRONISASI LATAR BELAKANG DARI SERVER SUPABASE
-            loadDataFromDatabase(true);
+            if (hasSession) {
+                muatDariCacheLokal();
+                loadDataFromDatabase(true);
+            } else {
+                document.getElementById('loginPreloadDot').className = 'w-2 h-2 rounded-full bg-slate-500';
+                document.getElementById('loginPreloadStatus').innerText = 'Masuk menggunakan akun administrator Supabase.';
+            }
         });
 
         function simpanCacheLokal() {
@@ -1603,7 +2148,7 @@
             const formattedTimestamp = `${dd}/${mm}/${yyyy} ${jam}:00`;
 
             try {
-                const res = await fetch(URL_WEB_APP, {
+                const res = await apiFetch(URL_WEB_APP, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1681,7 +2226,7 @@
             showToast(`Data siswa "${nama}" berhasil dihapus.`, 'success');
 
             try {
-                await fetch(URL_WEB_APP, {
+                await apiFetch(URL_WEB_APP, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ aksi: 'hapus_siswa', nis: nis, nama: nama })
@@ -1710,7 +2255,7 @@
                     showToast(`Seluruh data siswa Kelas ${kelas} telah dihapus.`, 'success');
 
                     try {
-                        await fetch(URL_WEB_APP, {
+                        await apiFetch(URL_WEB_APP, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ aksi: 'hapus_kelas_siswa', kelas: kelas })
@@ -1745,7 +2290,7 @@
             showToast('Seluruh data siswa berhasil dikosongkan.', 'success');
 
             try {
-                await fetch(URL_WEB_APP, {
+                await apiFetch(URL_WEB_APP, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ aksi: 'hapus_semua_siswa' })
@@ -1777,7 +2322,7 @@
                     showToast(`Data guru "${nama}" berhasil dihapus.`, 'success');
 
                     try {
-                        await fetch(URL_WEB_APP, {
+                        await apiFetch(URL_WEB_APP, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ aksi: 'hapus_guru', nip: nip, nama: nama })
@@ -1805,7 +2350,7 @@
                     showToast('Seluruh data guru berhasil dikosongkan.', 'success');
 
                     try {
-                        await fetch(URL_WEB_APP, {
+                        await apiFetch(URL_WEB_APP, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ aksi: 'hapus_semua_guru' })
@@ -1833,7 +2378,7 @@
                     showToast('Seluruh database berhasil direset ke kondisi kosong.', 'success');
 
                     try {
-                        await fetch(URL_WEB_APP, {
+                        await apiFetch(URL_WEB_APP, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ aksi: 'hapus_semua_data' })
@@ -2036,7 +2581,7 @@
                 simpanCacheLokal();
                 perbaruiSeluruhTampilanUI();
 
-                const res = await fetch(URL_WEB_APP, {
+                const res = await apiFetch(URL_WEB_APP, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -2150,17 +2695,32 @@
             const refreshIcon = document.getElementById('refreshIcon');
             const syncText = document.getElementById('syncStatusText');
             if(refreshIcon) refreshIcon.classList.add('fa-spin');
-            if(syncText && !isSilent) {
+            if(syncText) {
                 syncText.innerText = 'Menyinkronkan Supabase...';
                 syncText.className = 'text-[11px] text-amber-400 font-medium mt-0.5';
+                syncText.removeAttribute('title');
             }
 
-            fetch(URL_WEB_APP, { 
+            apiFetch(URL_WEB_APP, { 
                 method: 'POST', 
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ aksi: 'get_data' }) 
             })
-            .then(res => res.json())
+            .then(async res => {
+                const responseText = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    throw new Error(res.ok
+                        ? 'API mengirim respons yang bukan JSON.'
+                        : `Permintaan API gagal (${res.status}).`);
+                }
+                if (!res.ok || data.status !== 'success') {
+                    throw new Error(data.message || `Permintaan API gagal (${res.status}).`);
+                }
+                return data;
+            })
             .then(data => {
                 if(data.status === 'success') {
                     const formatSiswa = (list) => {
@@ -2226,7 +2786,16 @@
             })
             .catch(err => {
                 console.error(err);
-                if (!isSilent) showToast('Gagal memuat data dari Supabase.', 'error');
+                if (syncText) {
+                    syncText.innerText = 'Koneksi Supabase gagal';
+                    syncText.className = 'text-[11px] text-rose-400 font-medium mt-0.5';
+                    syncText.title = err.message;
+                }
+                const preloadDot = document.getElementById('loginPreloadDot');
+                const preloadStatus = document.getElementById('loginPreloadStatus');
+                if (preloadDot) preloadDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+                if (preloadStatus) preloadStatus.innerText = 'Koneksi Supabase gagal. Periksa konfigurasi Cloudflare.';
+                if (!isSilent) showToast('Gagal memuat data dari Supabase: ' + err.message, 'error');
             })
             .finally(() => {
                 if(refreshIcon) refreshIcon.classList.remove('fa-spin');
@@ -3714,7 +4283,7 @@ function renderLogAbsen(dataAbsen) {
 
         async function muatInfoVersiAPK() {
             try {
-                const res = await fetch(URL_WEB_APP, {
+                const res = await apiFetch(URL_WEB_APP, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ aksi: 'check_version' })
@@ -3801,7 +4370,7 @@ function renderLogAbsen(dataAbsen) {
                     progBar.style.width = '0%';
                     progPct.innerText = '0%';
 
-                    const cfgRes = await fetch(URL_WEB_APP, {
+                    const cfgRes = await apiFetch(URL_WEB_APP, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ aksi: 'get_upload_config' })
@@ -3815,12 +4384,15 @@ function renderLogAbsen(dataAbsen) {
                     const safeFileName = `SatuiPresensi_v${verName.replace(/[^a-zA-Z0-9._-]/g, '_')}_code${verCode}.apk`;
                     const storageUrl = cfg.supabaseUrl.replace(/\/+$/, '');
                     const uploadUrl = `${storageUrl}/storage/v1/object/apk_releases/${encodeURIComponent(safeFileName)}`;
+                    if (!currentAuthSession || !currentAuthSession.access_token) {
+                        throw new Error('Sesi administrator tidak tersedia untuk unggah APK.');
+                    }
 
                     await new Promise((resolve, reject) => {
                         const xhr = new XMLHttpRequest();
                         xhr.open('POST', uploadUrl, true);
                         xhr.setRequestHeader('apikey', cfg.supabaseKey);
-                        xhr.setRequestHeader('Authorization', `Bearer ${cfg.supabaseKey}`);
+                        xhr.setRequestHeader('Authorization', `Bearer ${currentAuthSession.access_token}`);
                         xhr.setRequestHeader('Content-Type', 'application/vnd.android.package-archive');
                         xhr.setRequestHeader('x-upsert', 'true');
 
@@ -3843,7 +4415,7 @@ function renderLogAbsen(dataAbsen) {
                     finalApkUrl = `${storageUrl}/storage/v1/object/public/apk_releases/${encodeURIComponent(safeFileName)}`;
                 }
 
-                const saveRes = await fetch(URL_WEB_APP, {
+                const saveRes = await apiFetch(URL_WEB_APP, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -3922,7 +4494,7 @@ function renderLogAbsen(dataAbsen) {
 
             try {
                 if (globalSiswaList.length > 0) {
-                    const resSiswa = await fetch(URL_WEB_APP, { 
+                    const resSiswa = await apiFetch(URL_WEB_APP, { 
                         method: 'POST', 
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ aksi: 'import_siswa', siswaList: globalSiswaList }) 
@@ -3941,7 +4513,7 @@ function renderLogAbsen(dataAbsen) {
                 }
 
                 if (globalGuruList.length > 0) {
-                    const resGuru = await fetch(URL_WEB_APP, { 
+                    const resGuru = await apiFetch(URL_WEB_APP, { 
                         method: 'POST', 
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ aksi: 'import_guru', guruList: globalGuruList }) 
