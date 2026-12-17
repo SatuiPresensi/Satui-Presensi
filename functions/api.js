@@ -5,6 +5,7 @@ export async function onRequest(context) {
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Cache-Control": "no-store",
         "Content-Type": "application/json;charset=utf-8"
     };
 
@@ -13,21 +14,32 @@ export async function onRequest(context) {
     }
 
     const SUPABASE_URL = (env.SUPABASE_URL || "").trim().replace(/\/$/, "");
-    const SUPABASE_KEY = (env.SUPABASE_KEY || env.SUPABASE_ANON_KEY || "").trim();
+    const SUPABASE_ANON_KEY = (env.SUPABASE_ANON_KEY || env.SUPABASE_PUBLISHABLE_KEY || "").trim();
+    const SUPABASE_SERVICE_ROLE_KEY = (env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    const ADMIN_EMAILS = new Set(
+        (env.SUPABASE_ADMIN_EMAILS || "").split(",").map(email => email.trim().toLowerCase()).filter(Boolean)
+    );
+    const accessToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
+    let isPublicScan = false;
 
-    if (!SUPABASE_URL || !SUPABASE_KEY) {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
         return new Response(JSON.stringify({
             status: "error",
-            message: "Environment Variable SUPABASE_URL atau SUPABASE_KEY belum terbaca di Cloudflare!"
+            message: "Environment Variable SUPABASE_URL atau SUPABASE_ANON_KEY belum terbaca di Cloudflare!"
         }), { status: 500, headers: corsHeaders });
     }
 
     // Helper REST API Supabase (Disesuaikan dengan Max Rows Supabase)
     async function sbFetch(endpoint, options = {}) {
         const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
+        const apiKey = isPublicScan ? SUPABASE_SERVICE_ROLE_KEY : SUPABASE_ANON_KEY;
+        const bearerToken = isPublicScan ? SUPABASE_SERVICE_ROLE_KEY : (accessToken || SUPABASE_ANON_KEY);
+        if (isPublicScan && !SUPABASE_SERVICE_ROLE_KEY) {
+            throw new Error("Environment Variable SUPABASE_SERVICE_ROLE_KEY belum dikonfigurasi untuk endpoint scan.");
+        }
         const headers = {
-            "apikey": SUPABASE_KEY,
-            "Authorization": `Bearer ${SUPABASE_KEY}`,
+            "apikey": apiKey,
+            "Authorization": `Bearer ${bearerToken}`,
             "Content-Type": "application/json",
             "Range-Unit": "items",
             "Range": "0-19999",
@@ -36,10 +48,55 @@ export async function onRequest(context) {
         const res = await fetch(url, { ...options, headers });
         if (!res.ok) {
             const errText = await res.text();
-            throw new Error(`Supabase Error (${res.status}): ${errText}`);
+            const error = new Error(`Supabase Error (${res.status}): ${errText}`);
+            error.status = res.status;
+            throw error;
         }
         const text = await res.text();
         return text ? JSON.parse(text) : [];
+    }
+
+    async function authFetch(path, options = {}) {
+        return fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+            ...options,
+            headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        });
+    }
+
+    async function verifyDatabaseAdmin(token) {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_satui_admin`, {
+            method: "POST",
+            headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: "{}"
+        });
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Pemeriksaan admin Supabase gagal (${response.status}): ${errorText}`);
+        }
+        return response.json();
+    }
+
+    function isAdminEmail(email) {
+        return Boolean(email && ADMIN_EMAILS.has(String(email).trim().toLowerCase()));
+    }
+
+    function createSessionResponse(session) {
+        return {
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+            expires_in: session.expires_in,
+            expires_at: session.expires_at,
+            token_type: session.token_type,
+            user: { email: session.user && session.user.email }
+        };
     }
 
     // Helper Waktu WITA (GMT+8)
@@ -103,7 +160,134 @@ export async function onRequest(context) {
                 body = {};
             }
         }
-        const aksi = body.aksi || body.action || "get_data";
+        const aksi = body.aksi || body.action || (request.method === "GET" ? "check_version" : "get_data");
+
+        if (aksi === "auth_login") {
+            if (ADMIN_EMAILS.size === 0) {
+                return new Response(JSON.stringify({
+                    status: "error",
+                    message: "SUPABASE_ADMIN_EMAILS belum dikonfigurasi di Cloudflare."
+                }), { status: 503, headers: corsHeaders });
+            }
+
+            const email = String(body.email || "").trim().toLowerCase();
+            const password = String(body.password || "");
+            if (!email || !password) {
+                return new Response(JSON.stringify({ status: "error", message: "Email dan password wajib diisi." }), {
+                    status: 400, headers: corsHeaders
+                });
+            }
+
+            const response = await authFetch("token?grant_type=password", {
+                method: "POST",
+                body: JSON.stringify({ email, password })
+            });
+            const session = await response.json();
+            if (!response.ok) {
+                return new Response(JSON.stringify({
+                    status: "error",
+                    message: "Login Supabase gagal. Periksa email dan password."
+                }), { status: 401, headers: corsHeaders });
+            }
+            if (!isAdminEmail(session.user && session.user.email)) {
+                await authFetch("logout", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${session.access_token}` }
+                });
+                return new Response(JSON.stringify({ status: "error", message: "Akun ini tidak memiliki akses administrator." }), {
+                    status: 403, headers: corsHeaders
+                });
+            }
+            if (!await verifyDatabaseAdmin(session.access_token)) {
+                await authFetch("logout", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${session.access_token}` }
+                });
+                return new Response(JSON.stringify({
+                    status: "error",
+                    message: "Akun belum terdaftar sebagai administrator di Supabase."
+                }), { status: 403, headers: corsHeaders });
+            }
+
+            return new Response(JSON.stringify({
+                status: "success",
+                session: createSessionResponse(session)
+            }), { headers: corsHeaders });
+        }
+
+        if (aksi === "auth_refresh") {
+            const refreshToken = String(body.refresh_token || "").trim();
+            if (!refreshToken) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi login telah berakhir." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+
+            const response = await authFetch("token?grant_type=refresh_token", {
+                method: "POST",
+                body: JSON.stringify({ refresh_token: refreshToken })
+            });
+            const session = await response.json();
+            if (!response.ok || !isAdminEmail(session.user && session.user.email)) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi login tidak valid atau sudah berakhir." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+
+            return new Response(JSON.stringify({
+                status: "success",
+                session: createSessionResponse(session)
+            }), { headers: corsHeaders });
+        }
+
+        if (aksi === "auth_logout") {
+            if (accessToken) {
+                await authFetch("logout", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${accessToken}` }
+                });
+            }
+            return new Response(JSON.stringify({ status: "success" }), { headers: corsHeaders });
+        }
+
+        isPublicScan = ["scan", "absen", "catat_absen"].includes(aksi);
+        const publicActions = new Set([
+            "auth_login", "auth_refresh", "auth_logout", "check_version",
+            "scan", "absen", "catat_absen"
+        ]);
+        if (!publicActions.has(aksi)) {
+            if (!accessToken) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi administrator diperlukan." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+            if (ADMIN_EMAILS.size === 0) {
+                return new Response(JSON.stringify({
+                    status: "error",
+                    message: "SUPABASE_ADMIN_EMAILS belum dikonfigurasi di Cloudflare."
+                }), { status: 503, headers: corsHeaders });
+            }
+
+            const userResponse = await authFetch("user", {
+                headers: { "Authorization": `Bearer ${accessToken}` }
+            });
+            if (!userResponse.ok) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi administrator tidak valid." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+            const user = await userResponse.json();
+            if (!isAdminEmail(user.email)) {
+                return new Response(JSON.stringify({ status: "error", message: "Akun ini tidak memiliki akses administrator." }), {
+                    status: 403, headers: corsHeaders
+                });
+            }
+            if (!await verifyDatabaseAdmin(accessToken)) {
+                return new Response(JSON.stringify({ status: "error", message: "Akun belum terdaftar sebagai administrator di Supabase." }), {
+                    status: 403, headers: corsHeaders
+                });
+            }
+        }
 
         // 1. AMBIL SEMUA DATA (TERBARU TERLEBIH DAHULU)
         if (aksi === "get_data") {
@@ -220,6 +404,12 @@ export async function onRequest(context) {
 
             // A. RESET PULANG DARI ADMIN
             if (reqStatus === "Reset_Pulang") {
+                if (!isManualAdmin) {
+                    return new Response(JSON.stringify({
+                        status: "error",
+                        message: "Reset status pulang hanya dapat dilakukan administrator."
+                    }), { status: 403, headers: corsHeaders });
+                }
                 if (existing.length > 0) {
                     await sbFetch(`log_absen?id=eq.${existing[0].id}`, {
                         method: "PATCH",
@@ -231,6 +421,12 @@ export async function onRequest(context) {
 
             // B. IZIN ATAU SAKIT
             if (reqStatus === "Izin" || reqStatus === "Sakit") {
+                if (!isManualAdmin) {
+                    return new Response(JSON.stringify({
+                        status: "error",
+                        message: "Status izin dan sakit hanya dapat diatur administrator."
+                    }), { status: 403, headers: corsHeaders });
+                }
                 if (existing.length > 0) {
                     await sbFetch(`log_absen?id=eq.${existing[0].id}`, {
                         method: "PATCH",
@@ -376,7 +572,7 @@ export async function onRequest(context) {
             return new Response(JSON.stringify({
                 status: "success",
                 supabaseUrl: SUPABASE_URL,
-                supabaseKey: SUPABASE_KEY
+                supabaseKey: SUPABASE_ANON_KEY
             }), { headers: corsHeaders });
         }
 
