@@ -19,6 +19,9 @@ export async function onRequest(context) {
     const ADMIN_EMAILS = new Set(
         (env.SUPABASE_ADMIN_EMAILS || "").split(",").map(email => email.trim().toLowerCase()).filter(Boolean)
     );
+    const SCANNER_EMAILS = new Set(
+        (env.SUPABASE_SCANNER_EMAILS || "").split(",").map(email => email.trim().toLowerCase()).filter(Boolean)
+    );
     const accessToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").trim();
     let isPublicScan = false;
 
@@ -86,6 +89,10 @@ export async function onRequest(context) {
 
     function isAdminEmail(email) {
         return Boolean(email && ADMIN_EMAILS.has(String(email).trim().toLowerCase()));
+    }
+
+    function isScannerEmail(email) {
+        return Boolean(email && SCANNER_EMAILS.has(String(email).trim().toLowerCase()));
     }
 
     function createSessionResponse(session) {
@@ -240,6 +247,74 @@ export async function onRequest(context) {
             }), { headers: corsHeaders });
         }
 
+        if (aksi === "auth_scanner_login") {
+            if (SCANNER_EMAILS.size === 0) {
+                return new Response(JSON.stringify({
+                    status: "error",
+                    message: "SUPABASE_SCANNER_EMAILS belum dikonfigurasi di Cloudflare."
+                }), { status: 503, headers: corsHeaders });
+            }
+
+            const email = String(body.email || "").trim().toLowerCase();
+            const password = String(body.password || "");
+            if (!email || !password) {
+                return new Response(JSON.stringify({ status: "error", message: "Email dan password scanner wajib diisi." }), {
+                    status: 400, headers: corsHeaders
+                });
+            }
+
+            const response = await authFetch("token?grant_type=password", {
+                method: "POST",
+                body: JSON.stringify({ email, password })
+            });
+            const session = await response.json();
+            if (!response.ok) {
+                return new Response(JSON.stringify({
+                    status: "error",
+                    message: "Login scanner gagal. Periksa email dan password."
+                }), { status: 401, headers: corsHeaders });
+            }
+            if (!isScannerEmail(session.user && session.user.email)) {
+                await authFetch("logout", {
+                    method: "POST",
+                    headers: { "Authorization": `Bearer ${session.access_token}` }
+                });
+                return new Response(JSON.stringify({ status: "error", message: "Akun ini tidak diizinkan untuk perangkat scanner." }), {
+                    status: 403, headers: corsHeaders
+                });
+            }
+
+            return new Response(JSON.stringify({
+                status: "success",
+                session: createSessionResponse(session)
+            }), { headers: corsHeaders });
+        }
+
+        if (aksi === "auth_scanner_refresh") {
+            const refreshToken = String(body.refresh_token || "").trim();
+            if (!refreshToken) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi scanner telah berakhir." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+
+            const response = await authFetch("token?grant_type=refresh_token", {
+                method: "POST",
+                body: JSON.stringify({ refresh_token: refreshToken })
+            });
+            const session = await response.json();
+            if (!response.ok || !isScannerEmail(session.user && session.user.email)) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi scanner tidak valid atau sudah berakhir." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+
+            return new Response(JSON.stringify({
+                status: "success",
+                session: createSessionResponse(session)
+            }), { headers: corsHeaders });
+        }
+
         if (aksi === "auth_logout") {
             if (accessToken) {
                 await authFetch("logout", {
@@ -250,12 +325,35 @@ export async function onRequest(context) {
             return new Response(JSON.stringify({ status: "success" }), { headers: corsHeaders });
         }
 
-        isPublicScan = ["scan", "absen", "catat_absen"].includes(aksi);
+        const isScanAction = ["scan", "absen", "catat_absen"].includes(aksi);
         const publicActions = new Set([
-            "auth_login", "auth_refresh", "auth_logout", "check_version",
-            "scan", "absen", "catat_absen"
+            "auth_login", "auth_refresh", "auth_logout",
+            "auth_scanner_login", "auth_scanner_refresh", "check_version"
         ]);
-        if (!publicActions.has(aksi)) {
+        if (isScanAction) {
+            if (!accessToken) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi perangkat scanner diperlukan." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+
+            const userResponse = await authFetch("user", {
+                headers: { "Authorization": `Bearer ${accessToken}` }
+            });
+            if (!userResponse.ok) {
+                return new Response(JSON.stringify({ status: "error", message: "Sesi perangkat scanner tidak valid." }), {
+                    status: 401, headers: corsHeaders
+                });
+            }
+
+            const scannerUser = await userResponse.json();
+            if (!isScannerEmail(scannerUser.email)) {
+                return new Response(JSON.stringify({ status: "error", message: "Akun ini tidak diizinkan untuk perangkat scanner." }), {
+                    status: 403, headers: corsHeaders
+                });
+            }
+            isPublicScan = true;
+        } else if (!publicActions.has(aksi)) {
             if (!accessToken) {
                 return new Response(JSON.stringify({ status: "error", message: "Sesi administrator diperlukan." }), {
                     status: 401, headers: corsHeaders
@@ -312,6 +410,40 @@ export async function onRequest(context) {
                     a.tipe || (a.kelas === "Guru" ? "Guru" : "Siswa"),
                     a.pulang || ""
                 ])]
+            }), { headers: corsHeaders });
+        }
+
+        if (aksi === "get_student") {
+            const nis = String(body.nis || "").trim();
+            if (!nis) {
+                return new Response(JSON.stringify({ status: "error", message: "NIS wajib diisi." }), {
+                    status: 400, headers: corsHeaders
+                });
+            }
+
+            const students = await sbFetch(
+                `siswa?nis=eq.${encodeURIComponent(nis)}&select=nis,nama,kelas&limit=1`
+            );
+            return new Response(JSON.stringify({
+                status: "success",
+                student: students[0] || null
+            }), { headers: corsHeaders });
+        }
+
+        if (aksi === "get_student_history") {
+            const nis = String(body.nis || "").trim();
+            if (!nis) {
+                return new Response(JSON.stringify({ status: "error", message: "NIS wajib diisi." }), {
+                    status: 400, headers: corsHeaders
+                });
+            }
+
+            const records = await sbFetch(
+                `log_absen?nis_nip=eq.${encodeURIComponent(nis)}&select=id,nis_nip,nama,kelas,status,tanggal,waktu,pulang&order=tanggal.desc,waktu.desc&limit=1000`
+            );
+            return new Response(JSON.stringify({
+                status: "success",
+                records
             }), { headers: corsHeaders });
         }
 
